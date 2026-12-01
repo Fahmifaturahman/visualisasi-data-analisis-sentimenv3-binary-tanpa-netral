@@ -96,10 +96,72 @@ def inject_css() -> None:
     st.markdown(
         f"""
         <style>
-        /* ── Import Font ── */
+        /* ═══════════════════════════════════════════════════════
+           KEYFRAME ANIMATIONS
+        ═══════════════════════════════════════════════════════ */
+
+        /* Slide down + fade — untuk hero banner */
+        @keyframes slideDown {{
+            from {{ opacity: 0; transform: translateY(-28px); }}
+            to   {{ opacity: 1; transform: translateY(0);     }}
+        }}
+
+        /* Fade up — untuk card, section, konten */
+        @keyframes fadeUp {{
+            from {{ opacity: 0; transform: translateY(20px); }}
+            to   {{ opacity: 1; transform: translateY(0);    }}
+        }}
+
+        /* Fade in saja — untuk elemen ringan */
+        @keyframes fadeIn {{
+            from {{ opacity: 0; }}
+            to   {{ opacity: 1; }}
+        }}
+
+        /* Scale in — untuk badge, result box */
+        @keyframes scaleIn {{
+            from {{ opacity: 0; transform: scale(0.90); }}
+            to   {{ opacity: 1; transform: scale(1);    }}
+        }}
+
+        /* Shimmer — untuk skeleton loading */
+        @keyframes shimmer {{
+            0%   {{ background-position: -600px 0; }}
+            100% {{ background-position:  600px 0; }}
+        }}
+
+        /* Pulse glow — untuk badge akurasi di hero */
+        @keyframes pulseGlow {{
+            0%, 100% {{ box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }}
+            50%       {{ box-shadow: 0 0 0 6px rgba(255,255,255,0); }}
+        }}
+
+        /* Bounce arrow — untuk pipeline arrow */
+        @keyframes bounceX {{
+            0%, 100% {{ transform: translateX(0);   }}
+            50%       {{ transform: translateX(5px); }}
+        }}
+
+        /* Counter spin — untuk angka KPI (efek visual saja) */
+        @keyframes countUp {{
+            from {{ opacity: 0; transform: translateY(8px); }}
+            to   {{ opacity: 1; transform: translateY(0);   }}
+        }}
+
+        /* Slide in dari kiri — untuk sidebar */
+        @keyframes slideInLeft {{
+            from {{ opacity: 0; transform: translateX(-20px); }}
+            to   {{ opacity: 1; transform: translateX(0);     }}
+        }}
+
+        /* ═══════════════════════════════════════════════════════
+           IMPORT FONT
+        ═══════════════════════════════════════════════════════ */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-        /* ── Global ── */
+        /* ═══════════════════════════════════════════════════════
+           GLOBAL
+        ═══════════════════════════════════════════════════════ */
         html, body, [class*="css"] {{
             font-family: 'Inter', sans-serif;
         }}
@@ -107,16 +169,20 @@ def inject_css() -> None:
             padding-top: 1.5rem;
             padding-bottom: 3rem;
             max-width: 1200px;
+            animation: fadeIn 0.4s ease-out;
         }}
 
-        /* ── Hide default Streamlit branding ── */
+        /* Sembunyikan branding Streamlit */
         #MainMenu {{ visibility: hidden; }}
-        footer {{ visibility: hidden; }}
-        header {{ visibility: hidden; }}
+        footer    {{ visibility: hidden; }}
+        header    {{ visibility: hidden; }}
 
-        /* ── Sidebar ── */
+        /* ═══════════════════════════════════════════════════════
+           SIDEBAR
+        ═══════════════════════════════════════════════════════ */
         [data-testid="stSidebar"] {{
             background: linear-gradient(180deg, {C_PRIMARY} 0%, #0f2744 100%);
+            animation: slideInLeft 0.35s ease-out;
         }}
         [data-testid="stSidebar"] * {{
             color: #e2e8f0 !important;
@@ -126,24 +192,39 @@ def inject_css() -> None:
             border-radius: 8px;
             margin-bottom: 4px;
             display: block;
-            transition: all 0.2s;
             font-size: 0.9rem;
             cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease,
+                        box-shadow 0.2s ease;
         }}
         [data-testid="stSidebar"] .stRadio label:hover {{
             background: rgba(255,255,255,0.12) !important;
+            transform: translateX(4px);
+        }}
+        /* Sidebar item aktif (checked) */
+        [data-testid="stSidebar"] .stRadio [aria-checked="true"] + label,
+        [data-testid="stSidebar"] .stRadio label:has(input:checked) {{
+            background: rgba(255,255,255,0.18) !important;
+            border-left: 3px solid {C_ACCENT};
+            padding-left: 11px;
+            font-weight: 600;
         }}
         [data-testid="stSidebar"] hr {{
             border-color: rgba(255,255,255,0.15) !important;
         }}
 
-        /* ── Page hero banner ── */
+        /* ═══════════════════════════════════════════════════════
+           PAGE HERO BANNER
+        ═══════════════════════════════════════════════════════ */
         .page-hero {{
             background: linear-gradient(135deg, {C_PRIMARY} 0%, {C_SECONDARY} 100%);
             border-radius: 16px;
             padding: 36px 40px 32px;
             margin-bottom: 28px;
             color: white;
+            animation: slideDown 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            /* Gradient gerak halus */
+            background-size: 200% 200%;
         }}
         .page-hero h1 {{
             font-size: 1.9rem;
@@ -151,6 +232,7 @@ def inject_css() -> None:
             margin: 0 0 8px 0;
             line-height: 1.25;
             color: white !important;
+            animation: fadeUp 0.55s ease-out 0.1s both;
         }}
         .page-hero p {{
             font-size: 0.95rem;
@@ -158,12 +240,14 @@ def inject_css() -> None:
             margin: 0;
             line-height: 1.6;
             color: #e2e8f0 !important;
+            animation: fadeUp 0.55s ease-out 0.2s both;
         }}
         .page-hero .badge-row {{
             display: flex;
             gap: 10px;
             margin-top: 16px;
             flex-wrap: wrap;
+            animation: fadeUp 0.55s ease-out 0.3s both;
         }}
         .page-hero .badge {{
             background: rgba(255,255,255,0.18);
@@ -172,9 +256,20 @@ def inject_css() -> None:
             padding: 4px 14px;
             font-size: 0.8rem;
             font-weight: 500;
+            transition: background 0.2s, transform 0.2s;
+        }}
+        .page-hero .badge:hover {{
+            background: rgba(255,255,255,0.28);
+            transform: translateY(-2px);
+        }}
+        /* Badge akurasi — pulse sekali saat muncul */
+        .page-hero .badge:last-child {{
+            animation: pulseGlow 1.4s ease-out 0.8s 2;
         }}
 
-        /* ── Section heading ── */
+        /* ═══════════════════════════════════════════════════════
+           SECTION HEADING
+        ═══════════════════════════════════════════════════════ */
         .section-heading {{
             font-size: 1.1rem;
             font-weight: 700;
@@ -183,9 +278,12 @@ def inject_css() -> None:
             padding-left: 12px;
             margin: 28px 0 16px 0;
             line-height: 1.3;
+            animation: fadeUp 0.4s ease-out both;
         }}
 
-        /* ── KPI metric cards ── */
+        /* ═══════════════════════════════════════════════════════
+           KPI CARDS — stagger fade-up per card
+        ═══════════════════════════════════════════════════════ */
         .kpi-grid {{
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -199,11 +297,21 @@ def inject_css() -> None:
             box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
             border: 1px solid #e2e8f0;
             text-align: center;
-            transition: box-shadow 0.2s;
+            /* Stagger dikontrol via nth-child */
+            animation: fadeUp 0.5s ease-out both;
+            transition: box-shadow 0.25s ease, transform 0.25s ease,
+                        border-color 0.25s ease;
         }}
         .kpi-card:hover {{
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-4px);
+            border-color: {C_SECONDARY};
         }}
+        /* Stagger delay 4 card pertama */
+        .kpi-grid .kpi-card:nth-child(1) {{ animation-delay: 0.05s; }}
+        .kpi-grid .kpi-card:nth-child(2) {{ animation-delay: 0.12s; }}
+        .kpi-grid .kpi-card:nth-child(3) {{ animation-delay: 0.19s; }}
+        .kpi-grid .kpi-card:nth-child(4) {{ animation-delay: 0.26s; }}
         .kpi-card .kpi-icon {{
             font-size: 1.6rem;
             margin-bottom: 6px;
@@ -213,6 +321,7 @@ def inject_css() -> None:
             font-weight: 800;
             color: {C_PRIMARY};
             line-height: 1.1;
+            animation: countUp 0.5s ease-out both;
         }}
         .kpi-card .kpi-label {{
             font-size: 0.75rem;
@@ -229,7 +338,9 @@ def inject_css() -> None:
             margin-top: 2px;
         }}
 
-        /* ── Pipeline cards ── */
+        /* ═══════════════════════════════════════════════════════
+           PIPELINE CARDS
+        ═══════════════════════════════════════════════════════ */
         .pipeline-wrap {{
             display: flex;
             align-items: stretch;
@@ -244,7 +355,17 @@ def inject_css() -> None:
             padding: 24px 20px;
             text-align: center;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            animation: fadeUp 0.5s ease-out both;
+            transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
         }}
+        .pipeline-step:hover {{
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+            border-color: {C_SECONDARY};
+        }}
+        .pipeline-step:nth-child(1) {{ animation-delay: 0.1s; }}
+        .pipeline-step:nth-child(3) {{ animation-delay: 0.2s; }}
+        .pipeline-step:nth-child(5) {{ animation-delay: 0.3s; }}
         .pipeline-step .step-num {{
             display: inline-block;
             width: 32px; height: 32px;
@@ -255,6 +376,11 @@ def inject_css() -> None:
             font-size: 0.9rem;
             line-height: 32px;
             margin-bottom: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }}
+        .pipeline-step:hover .step-num {{
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(37,99,235,0.4);
         }}
         .pipeline-step h4 {{
             font-size: 1rem;
@@ -274,11 +400,30 @@ def inject_css() -> None:
             padding: 0 10px;
             font-size: 1.5rem;
             color: {C_MUTED};
+            animation: bounceX 1.2s ease-in-out infinite;
         }}
 
+        /* ═══════════════════════════════════════════════════════
+           SKELETON LOADING
+        ═══════════════════════════════════════════════════════ */
+        .skeleton {{
+            border-radius: 8px;
+            background: linear-gradient(
+                90deg,
+                #f1f5f9 25%,
+                #e2e8f0 50%,
+                #f1f5f9 75%
+            );
+            background-size: 600px 100%;
+            animation: shimmer 1.4s infinite linear;
+        }}
+        .skeleton-text  {{ height: 14px; margin-bottom: 8px; }}
+        .skeleton-title {{ height: 22px; width: 60%; margin-bottom: 12px; }}
+        .skeleton-card  {{ height: 90px; margin-bottom: 14px; }}
 
-
-        /* ── Sentiment badge ── */
+        /* ═══════════════════════════════════════════════════════
+           SENTIMENT BADGE
+        ═══════════════════════════════════════════════════════ */
         .badge-positif {{
             background: #dcfce7;
             color: #15803d;
@@ -288,6 +433,8 @@ def inject_css() -> None:
             font-weight: 600;
             font-size: 0.85rem;
             display: inline-block;
+            animation: scaleIn 0.3s ease-out;
+            transition: transform 0.2s, box-shadow 0.2s;
         }}
         .badge-negatif {{
             background: #fee2e2;
@@ -298,9 +445,21 @@ def inject_css() -> None:
             font-weight: 600;
             font-size: 0.85rem;
             display: inline-block;
+            animation: scaleIn 0.3s ease-out;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }}
+        .badge-positif:hover {{
+            transform: scale(1.06);
+            box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+        }}
+        .badge-negatif:hover {{
+            transform: scale(1.06);
+            box-shadow: 0 2px 8px rgba(239,68,68,0.3);
         }}
 
-        /* ── Info card ── */
+        /* ═══════════════════════════════════════════════════════
+           INFO CARD
+        ═══════════════════════════════════════════════════════ */
         .info-card {{
             background: {C_CARD};
             border: 1px solid #e2e8f0;
@@ -308,15 +467,24 @@ def inject_css() -> None:
             padding: 20px 22px;
             margin-bottom: 16px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            animation: fadeUp 0.45s ease-out both;
+            transition: box-shadow 0.25s, border-color 0.25s;
+        }}
+        .info-card:hover {{
+            box-shadow: 0 4px 16px rgba(0,0,0,0.09);
+            border-color: #cbd5e1;
         }}
 
-        /* ── Demo result box ── */
+        /* ═══════════════════════════════════════════════════════
+           DEMO RESULT BOX
+        ═══════════════════════════════════════════════════════ */
         .result-positif {{
             background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
             border: 2px solid #10b981;
             border-radius: 14px;
             padding: 22px 24px;
             text-align: center;
+            animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }}
         .result-negatif {{
             background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 100%);
@@ -324,6 +492,7 @@ def inject_css() -> None:
             border-radius: 14px;
             padding: 22px 24px;
             text-align: center;
+            animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }}
         .result-label {{
             font-size: 0.75rem;
@@ -345,13 +514,21 @@ def inject_css() -> None:
             opacity: 0.8;
         }}
 
-        /* ── Penceramah profile card ── */
+        /* ═══════════════════════════════════════════════════════
+           PROFILE CARD
+        ═══════════════════════════════════════════════════════ */
         .profile-card {{
             background: linear-gradient(135deg, {C_PRIMARY} 0%, {C_SECONDARY} 100%);
             border-radius: 14px;
             padding: 24px 26px;
             color: white;
             margin-bottom: 20px;
+            animation: fadeUp 0.5s ease-out both;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }}
+        .profile-card:hover {{
+            transform: translateY(-3px);
+            box-shadow: 0 10px 32px rgba(30,58,95,0.25);
         }}
         .profile-card h3 {{
             font-size: 1.15rem;
@@ -372,6 +549,7 @@ def inject_css() -> None:
             font-weight: 800;
             display: block;
             line-height: 1;
+            animation: countUp 0.6s ease-out both;
         }}
         .profile-card .stat-lbl {{
             font-size: 0.72rem;
@@ -380,7 +558,9 @@ def inject_css() -> None:
             letter-spacing: 0.03em;
         }}
 
-        /* ── Footer ── */
+        /* ═══════════════════════════════════════════════════════
+           FOOTER
+        ═══════════════════════════════════════════════════════ */
         .app-footer {{
             text-align: center;
             padding: 24px 0 8px;
@@ -388,15 +568,23 @@ def inject_css() -> None:
             font-size: 0.8rem;
             border-top: 1px solid #e2e8f0;
             margin-top: 48px;
+            animation: fadeIn 0.6s ease-out 0.3s both;
         }}
 
-        /* ── Streamlit component tweaks ── */
+        /* ═══════════════════════════════════════════════════════
+           STREAMLIT COMPONENT TWEAKS
+        ═══════════════════════════════════════════════════════ */
         [data-testid="metric-container"] {{
             background: {C_CARD};
             border: 1px solid #e2e8f0;
             border-radius: 10px;
             padding: 14px 16px !important;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }}
+        [data-testid="metric-container"]:hover {{
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }}
         [data-testid="metric-container"] label {{
             font-size: 0.75rem !important;
@@ -411,6 +599,10 @@ def inject_css() -> None:
         }}
         div[data-testid="stTabs"] button {{
             font-weight: 600;
+            transition: color 0.2s, border-color 0.2s;
+        }}
+        div[data-testid="stTabs"] button:hover {{
+            color: {C_SECONDARY} !important;
         }}
         .stButton > button[kind="primary"] {{
             background: linear-gradient(135deg, {C_SECONDARY} 0%, #1d4ed8 100%);
@@ -418,16 +610,23 @@ def inject_css() -> None:
             border-radius: 8px;
             font-weight: 600;
             padding: 10px 28px;
-            transition: all 0.2s;
+            transition: transform 0.2s ease, box-shadow 0.2s ease,
+                        filter 0.2s ease;
         }}
         .stButton > button[kind="primary"]:hover {{
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(37,99,235,0.45);
+            filter: brightness(1.08);
+        }}
+        .stButton > button[kind="primary"]:active {{
+            transform: translateY(0);
+            box-shadow: none;
         }}
         .stTextArea textarea {{
             border-radius: 10px;
             border: 1.5px solid #e2e8f0;
             font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }}
         .stTextArea textarea:focus {{
             border-color: {C_SECONDARY};
@@ -436,10 +635,36 @@ def inject_css() -> None:
         .stSelectbox > div > div {{
             border-radius: 8px;
             border: 1.5px solid #e2e8f0;
+            transition: border-color 0.2s;
+        }}
+        .stSelectbox > div > div:focus-within {{
+            border-color: {C_SECONDARY};
         }}
         .stExpander {{
             border: 1px solid #e2e8f0 !important;
             border-radius: 10px !important;
+            transition: box-shadow 0.2s;
+        }}
+        .stExpander:hover {{
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07) !important;
+        }}
+        /* Dataframe — fade in */
+        [data-testid="stDataFrame"] {{
+            animation: fadeUp 0.4s ease-out both;
+        }}
+        /* Image — fade in */
+        [data-testid="stImage"] {{
+            animation: fadeIn 0.5s ease-out both;
+            border-radius: 10px;
+            overflow: hidden;
+        }}
+        /* Plotly chart — fade up */
+        .js-plotly-plot {{
+            animation: fadeUp 0.45s ease-out both;
+        }}
+        /* Spinner custom */
+        [data-testid="stSpinner"] > div {{
+            border-top-color: {C_SECONDARY} !important;
         }}
         </style>
         """,
@@ -645,6 +870,27 @@ def footer() -> None:
     )
 
 
+def skeleton_loading() -> None:
+    """Tampilkan shimmer skeleton saat data sedang dimuat."""
+    st.markdown(
+        """
+        <div style="margin-top:8px;">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-text" style="width:80%;"></div>
+          <div class="skeleton skeleton-text" style="width:60%;"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0;">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+          </div>
+          <div class="skeleton skeleton-card" style="height:200px;"></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 # ---------------------------------------------------------------------------
 # SECTION 5: Halaman
 # ---------------------------------------------------------------------------
@@ -653,15 +899,18 @@ def footer() -> None:
 # 5.1  page_overview
 # ------------------------------------------------------------------
 def page_overview() -> None:
-    with st.spinner("Memuat data..."):
-        try:
-            df_komentar, _df_video, _df_penceramah = load_data()
-        except FileNotFoundError as e:
-            st.error(f"❌ {e}")
-            st.stop()
-        except Exception as e:
-            st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
-            st.stop()
+    _placeholder = st.empty()
+    _placeholder.markdown('<div id="_sk_overview">', unsafe_allow_html=True)
+    skeleton_loading()
+    _placeholder.empty()
+    try:
+        df_komentar, _df_video, _df_penceramah = load_data()
+    except FileNotFoundError as e:
+        st.error(f"❌ {e}")
+        st.stop()
+    except Exception as e:
+        st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
+        st.stop()
 
     ringkasan = load_ringkasan()
 
@@ -788,15 +1037,17 @@ def page_overview() -> None:
 # 5.2  page_eda
 # ------------------------------------------------------------------
 def page_eda() -> None:
-    with st.spinner("Memuat data EDA..."):
-        try:
-            df_komentar, df_video, _df_penceramah = load_data()
-        except FileNotFoundError as e:
-            st.error(f"❌ {e}")
-            st.stop()
-        except Exception as e:
-            st.error(f"❌ {e}")
-            st.stop()
+    _placeholder = st.empty()
+    skeleton_loading()
+    _placeholder.empty()
+    try:
+        df_komentar, df_video, _df_penceramah = load_data()
+    except FileNotFoundError as e:
+        st.error(f"❌ {e}")
+        st.stop()
+    except Exception as e:
+        st.error(f"❌ {e}")
+        st.stop()
 
     # ── Hero ──
     st.markdown(
@@ -1042,15 +1293,17 @@ def page_eda() -> None:
 # 5.3  page_evaluasi
 # ------------------------------------------------------------------
 def page_evaluasi() -> None:
-    with st.spinner("Memuat data evaluasi..."):
-        try:
-            df_komentar, _df_video, _df_penceramah = load_data()
-        except FileNotFoundError as e:
-            st.error(f"❌ {e}")
-            st.stop()
-        except Exception as e:
-            st.error(f"❌ {e}")
-            st.stop()
+    _placeholder = st.empty()
+    skeleton_loading()
+    _placeholder.empty()
+    try:
+        df_komentar, _df_video, _df_penceramah = load_data()
+    except FileNotFoundError as e:
+        st.error(f"❌ {e}")
+        st.stop()
+    except Exception as e:
+        st.error(f"❌ {e}")
+        st.stop()
 
     ringkasan = load_ringkasan()
 
@@ -1337,15 +1590,17 @@ def page_demo() -> None:
 # 5.5  page_pencarian
 # ------------------------------------------------------------------
 def page_pencarian() -> None:
-    with st.spinner("Memuat data..."):
-        try:
-            df_komentar, df_video, df_penceramah = load_data()
-        except FileNotFoundError as e:
-            st.error(f"❌ {e}")
-            st.stop()
-        except Exception as e:
-            st.error(f"❌ {e}")
-            st.stop()
+    _placeholder = st.empty()
+    skeleton_loading()
+    _placeholder.empty()
+    try:
+        df_komentar, df_video, df_penceramah = load_data()
+    except FileNotFoundError as e:
+        st.error(f"❌ {e}")
+        st.stop()
+    except Exception as e:
+        st.error(f"❌ {e}")
+        st.stop()
 
     # ── Hero ──
     st.markdown(
@@ -1566,15 +1821,17 @@ def page_pencarian() -> None:
 # 5.6  page_ranking_penceramah
 # ------------------------------------------------------------------
 def page_ranking_penceramah() -> None:
-    with st.spinner("Memuat data ranking..."):
-        try:
-            df_komentar, df_video, df_penceramah = load_data()
-        except FileNotFoundError as e:
-            st.error(f"❌ {e}")
-            st.stop()
-        except Exception as e:
-            st.error(f"❌ {e}")
-            st.stop()
+    _placeholder = st.empty()
+    skeleton_loading()
+    _placeholder.empty()
+    try:
+        df_komentar, df_video, df_penceramah = load_data()
+    except FileNotFoundError as e:
+        st.error(f"❌ {e}")
+        st.stop()
+    except Exception as e:
+        st.error(f"❌ {e}")
+        st.stop()
 
     # ── Hero ──
     st.markdown(

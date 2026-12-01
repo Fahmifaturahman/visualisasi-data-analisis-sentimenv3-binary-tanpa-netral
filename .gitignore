@@ -79,7 +79,7 @@ coverage.xml
 # -----------------------------------------------------------------------------
 
 # Kiro IDE — specs & task files (hanya relevan di lokal)
-.kiro/specs/
+.kiro/
 
 # Visual Studio Code
 .vscode/
