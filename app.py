@@ -705,8 +705,9 @@ def load_data() -> tuple:
                     on=["channel_name", "topik_utama", "title"],
                     how="left",
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                import warnings
+                warnings.warn(f"Gagal menggabungkan video_id dari {_raw_path}: {exc}")
 
     return df_komentar, df_video, df_penceramah
 
@@ -799,6 +800,18 @@ def validasi_input(teks: str) -> bool:
     return bool(teks.strip())
 
 
+def is_valid_video_id(video_id) -> bool:
+    if video_id is None:
+        return False
+    try:
+        if pd.isna(video_id):
+            return False
+    except (TypeError, ValueError):
+        pass
+    s = str(video_id).strip()
+    return s != "" and s.lower() not in {"nan", "none", "<na>"}
+
+
 def _render_wordcloud(teks_gabung: str, judul: str = "", bg: str = "white") -> None:
     if not teks_gabung.strip():
         st.info("Tidak cukup teks untuk membuat word cloud.")
@@ -870,9 +883,10 @@ def footer() -> None:
     )
 
 
-def skeleton_loading() -> None:
+def skeleton_loading(container=None) -> None:
     """Tampilkan shimmer skeleton saat data sedang dimuat."""
-    st.markdown(
+    target = container if container is not None else st
+    target.markdown(
         """
         <div style="margin-top:8px;">
           <div class="skeleton skeleton-title"></div>
@@ -900,17 +914,19 @@ def skeleton_loading() -> None:
 # ------------------------------------------------------------------
 def page_overview() -> None:
     _placeholder = st.empty()
-    _placeholder.markdown('<div id="_sk_overview">', unsafe_allow_html=True)
-    skeleton_loading()
-    _placeholder.empty()
+    skeleton_loading(_placeholder)
     try:
         df_komentar, _df_video, _df_penceramah = load_data()
     except FileNotFoundError as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
     except Exception as e:
+        _placeholder.empty()
         st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
         st.stop()
+    finally:
+        _placeholder.empty()
 
     ringkasan = load_ringkasan()
 
@@ -1038,16 +1054,19 @@ def page_overview() -> None:
 # ------------------------------------------------------------------
 def page_eda() -> None:
     _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
+    skeleton_loading(_placeholder)
     try:
         df_komentar, df_video, _df_penceramah = load_data()
     except FileNotFoundError as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
     except Exception as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
+    finally:
+        _placeholder.empty()
 
     # ── Hero ──
     st.markdown(
@@ -1294,16 +1313,19 @@ def page_eda() -> None:
 # ------------------------------------------------------------------
 def page_evaluasi() -> None:
     _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
+    skeleton_loading(_placeholder)
     try:
         df_komentar, _df_video, _df_penceramah = load_data()
     except FileNotFoundError as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
     except Exception as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
+    finally:
+        _placeholder.empty()
 
     ringkasan = load_ringkasan()
 
@@ -1591,16 +1613,19 @@ def page_demo() -> None:
 # ------------------------------------------------------------------
 def page_pencarian() -> None:
     _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
+    skeleton_loading(_placeholder)
     try:
         df_komentar, df_video, df_penceramah = load_data()
     except FileNotFoundError as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
     except Exception as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
+    finally:
+        _placeholder.empty()
 
     # ── Hero ──
     st.markdown(
@@ -1713,13 +1738,17 @@ def page_pencarian() -> None:
     with st.expander("📊 Tabel Semua Video Penceramah Ini"):
         st.dataframe(df_vid_p[kolom_v_display].reset_index(drop=True), use_container_width=True)
 
+    df_vid_reset = df_vid_p.reset_index(drop=True)
     label_opts = [
         str(row.get("title", f"Video {i+1}"))
-        for i, (_, row) in enumerate(df_vid_p.reset_index(drop=True).iterrows())
+        for i, (_, row) in enumerate(df_vid_reset.iterrows())
     ]
-    sel_label = st.selectbox("Pilih Video:", options=label_opts)
-    idx_v     = label_opts.index(sel_label)
-    row_v     = df_vid_p.reset_index(drop=True).iloc[idx_v]
+    idx_v = st.selectbox(
+        "Pilih Video:",
+        options=list(range(len(label_opts))),
+        format_func=lambda i: label_opts[i],
+    )
+    row_v = df_vid_reset.iloc[idx_v]
 
     video_id    = row_v.get(KOLOM_VIDEO_ID, None)
     judul_v     = row_v.get("title", "N/A")
@@ -1734,14 +1763,13 @@ def page_pencarian() -> None:
     vid_pct_neg = row_v.get("pct_negatif", None)
     vid_dom     = row_v.get("sentimen_dominan", None)
 
-    vid_ok = (
-        video_id is not None and
-        not (isinstance(video_id, float) and pd.isna(video_id)) and
-        str(video_id).strip() != ""
-    )
+    vid_ok       = is_valid_video_id(video_id)
+    video_id_str = str(video_id).strip() if vid_ok else ""
+    ringkasan_ok = ringkasan_v is not None and pd.notna(ringkasan_v) and str(ringkasan_v).strip() != ""
+    kesimpulan_ok= kesimpulan_v is not None and pd.notna(kesimpulan_v) and str(kesimpulan_v).strip() != ""
 
     # Video info card
-    yt_link = f'<a href="https://www.youtube.com/watch?v={video_id}" target="_blank">▶️ Tonton di YouTube</a>' if vid_ok else ""
+    yt_link = f'<a href="https://www.youtube.com/watch?v={video_id_str}" target="_blank">▶️ Tonton di YouTube</a>' if vid_ok else ""
     st.markdown(
         f"""
         <div class="info-card">
@@ -1749,37 +1777,40 @@ def page_pencarian() -> None:
           <div style="font-size:0.83rem;color:{C_MUTED};margin-bottom:10px;">
             📁 {topik_v} &nbsp;|&nbsp; 📅 {tanggal_v} &nbsp;|&nbsp; {yt_link}
           </div>
-          {"<p style='font-size:0.85rem;color:" + C_TEXT + ";'><strong>Ringkasan:</strong> " + str(ringkasan_v) + "</p>" if ringkasan_v else ""}
-          {"<p style='font-size:0.85rem;color:" + C_TEXT + ";margin-top:4px;'><strong>Kesimpulan:</strong> " + str(kesimpulan_v) + "</p>" if kesimpulan_v else ""}
+          {"<p style='font-size:0.85rem;color:" + C_TEXT + ";'><strong>Ringkasan:</strong> " + str(ringkasan_v) + "</p>" if ringkasan_ok else ""}
+          {"<p style='font-size:0.85rem;color:" + C_TEXT + ";margin-top:4px;'><strong>Kesimpulan:</strong> " + str(kesimpulan_v) + "</p>" if kesimpulan_ok else ""}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     # Metrics video
-    if vid_total is not None and not (isinstance(vid_total, float) and pd.isna(vid_total)):
+    if vid_total is not None and pd.notna(vid_total):
         mv1, mv2, mv3, mv4 = st.columns(4)
         mv1.metric("💬 Total Komentar", f"{int(vid_total):,}")
-        if vid_pos is not None and not (isinstance(vid_pos, float) and pd.isna(vid_pos)):
-            mv2.metric("✅ Positif", f"{int(vid_pos):,}", f"{vid_pct_pos:.1f}%" if vid_pct_pos else None)
-        if vid_neg is not None and not (isinstance(vid_neg, float) and pd.isna(vid_neg)):
-            mv3.metric("❌ Negatif", f"{int(vid_neg):,}", f"{vid_pct_neg:.1f}%" if vid_pct_neg else None, delta_color="inverse")
-        if vid_dom:
+        if vid_pos is not None and pd.notna(vid_pos):
+            mv2.metric("✅ Positif", f"{int(vid_pos):,}", f"{vid_pct_pos:.1f}%" if vid_pct_pos is not None and pd.notna(vid_pct_pos) else None)
+        if vid_neg is not None and pd.notna(vid_neg):
+            mv3.metric("❌ Negatif", f"{int(vid_neg):,}", f"{vid_pct_neg:.1f}%" if vid_pct_neg is not None and pd.notna(vid_pct_neg) else None, delta_color="inverse")
+        if vid_dom is not None and pd.notna(vid_dom) and str(vid_dom).strip() != "":
             mv4.metric("🏆 Dominan", str(vid_dom))
 
     # Embed YouTube
     if vid_ok:
-        st.video(f"https://www.youtube.com/watch?v={video_id}")
+        st.video(f"https://www.youtube.com/watch?v={video_id_str}")
 
     # Komentar
-    df_kom_v = (
-        df_komentar[df_komentar[KOLOM_VIDEO_ID] == video_id]
-        if vid_ok
-        else df_komentar[
+    has_kom_vid = KOLOM_VIDEO_ID in df_komentar.columns
+    if vid_ok and has_kom_vid:
+        df_kom_v = df_komentar[
+            df_komentar[KOLOM_VIDEO_ID].astype(str).str.strip() == video_id_str
+        ]
+    else:
+        st.info("ℹ️ Menggunakan filter channel + topik karena video_id tidak tersedia.")
+        df_kom_v = df_komentar[
             (df_komentar[KOLOM_CHANNEL] == penceramah_dipilih) &
             (df_komentar[KOLOM_TOPIK] == topik_v)
         ]
-    )
 
     if df_kom_v.empty:
         st.info("ℹ️ Tidak ada komentar untuk video ini.")
@@ -1822,16 +1853,19 @@ def page_pencarian() -> None:
 # ------------------------------------------------------------------
 def page_ranking_penceramah() -> None:
     _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
+    skeleton_loading(_placeholder)
     try:
         df_komentar, df_video, df_penceramah = load_data()
     except FileNotFoundError as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
     except Exception as e:
+        _placeholder.empty()
         st.error(f"❌ {e}")
         st.stop()
+    finally:
+        _placeholder.empty()
 
     # ── Hero ──
     st.markdown(
